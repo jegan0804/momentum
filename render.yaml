@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: momentum-habits
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_PORT
+        value: "4000"
+      - key: MYSQL_DATABASE
+        value: test
+      - key: MYSQL_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
