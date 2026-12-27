@@ -10,6 +10,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -74,6 +75,7 @@ export default function AuthPage() {
             className={`auth-tab ${mode === "login" ? "active" : ""}`}
             onClick={() => {
               setMode("login");
+              setShowPassword(false);
               setError("");
             }}
           >
@@ -85,6 +87,7 @@ export default function AuthPage() {
             className={`auth-tab ${mode === "signup" ? "active" : ""}`}
             onClick={() => {
               setMode("signup");
+              setShowPassword(false);
               setError("");
             }}
           >
@@ -117,7 +120,7 @@ export default function AuthPage() {
 
           <input
             className="auth-input"
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -132,7 +135,7 @@ export default function AuthPage() {
           {mode === "signup" && (
             <input
               className="auth-input"
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Confirm password"
               value={confirmPassword}
               onChange={(event) =>
@@ -142,6 +145,15 @@ export default function AuthPage() {
               required
             />
           )}
+
+          <label className="show-password">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(event) => setShowPassword(event.target.checked)}
+            />
+            Show password
+          </label>
 
           {error && (
             <div className="auth-error">

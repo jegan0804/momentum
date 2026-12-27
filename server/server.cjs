@@ -183,9 +183,40 @@ app.post("/api/auth/signup", async (req, res) => {
   }
 });
 
+/* LOGIN LIMIT: 10 wrong passwords per username in 15 minutes */
+
+const MAX_ATTEMPTS = 10;
+const WINDOW_MS = 15 * 60 * 1000;
+const loginAttempts = new Map();
+
+function limitLogin(req, res, next) {
+  const name = String(req.body?.username || "").trim().toLowerCase();
+  const now = Date.now();
+
+  for (const [key, entry] of loginAttempts) {
+    if (entry.resetAt <= now) loginAttempts.delete(key);
+  }
+
+  const entry = loginAttempts.get(name) || { count: 0, resetAt: now + WINDOW_MS };
+
+  if (entry.count >= MAX_ATTEMPTS) {
+    const minutes = Math.ceil((entry.resetAt - now) / 60000);
+
+    return res.status(429).json({
+      error: `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+    });
+  }
+
+  // Counted before the password check, so parallel guesses are limited too
+  entry.count += 1;
+  loginAttempts.set(name, entry);
+  req.loginName = name;
+  next();
+}
+
 /* LOGIN USING USERNAME + PASSWORD */
 
-app.post("/api/auth/login", async (req, res) => {
+app.post("/api/auth/login", limitLogin, async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -220,6 +251,8 @@ app.post("/api/auth/login", async (req, res) => {
         error: "Invalid username or password",
       });
     }
+
+    loginAttempts.delete(req.loginName);
 
     const safeUser = {
       id: user.id,

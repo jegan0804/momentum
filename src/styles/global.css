@@ -864,3 +864,16 @@ a {
     opacity: 1;
   }
 }
+
+.show-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.show-password input {
+  accent-color: var(--neon);
+}

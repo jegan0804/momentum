@@ -68,6 +68,11 @@ function calculateStreak(habit, logs) {
   let streak = 0;
   let currentDate = new Date();
 
+  // Today isn't over yet: if it isn't ticked, count back from yesterday
+  if (uniqueDates[0] !== getToday()) {
+    currentDate.setDate(currentDate.getDate() - 1);
+  }
+
   for (let i = 0; i < uniqueDates.length; i++) {
     const expectedDate = new Date(currentDate);
     expectedDate.setDate(expectedDate.getDate() - streak);
